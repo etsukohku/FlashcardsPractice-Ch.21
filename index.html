@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>みんなの日本語・第21課 | と思いますクイズ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #f5efe6;
+            font-family: 'Segoe UI', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-wrapper {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffcf7;
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .timer-area {
+            background: #ede3d4;
+            height: 8px;
+            width: 100%;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 100%;
+            background-color: #f3a683;
+            transition: width 0.05s linear;
+        }
+
+        .game-row {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            padding: 40px 32px 32px 32px;
+            gap: 32px;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 240px;
+            background: #fff9f0;
+            border-radius: 48px;
+            padding: 32px 24px;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid #ffe6cc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .word-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 4px;
+            color: #4a3b2c;
+            margin-bottom: 32px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .feedback-area {
+            text-align: center;
+            font-size: 1.1rem;
+            background: #fef3e4;
+            border-radius: 40px;
+            padding: 20px 16px;
+            border-left: 6px solid #d4b48c;
+        }
+
+        .reason-text {
+            font-size: 0.95rem;
+            margin-top: 12px;
+            color: #5e4b34;
+        }
+
+        .meaning-text {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #8b6946;
+            font-style: italic;
+        }
+
+        .rule-highlight {
+            background: #fff0d6;
+            border-radius: 24px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 8px;
+            color: #b45f2b;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .answer-btn {
+            background: #ffffff;
+            border: 2px solid #e2cfb3;
+            padding: 24px 12px;
+            font-size: 2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #3e2f21;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            text-align: center;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: #fff3e6;
+            border-color: #c6a27a;
+            transform: scale(0.98);
+        }
+
+        .answer-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            background: #f5ede2;
+        }
+
+        .nav-area {
+            padding: 8px 32px 32px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-top: 1px solid #f0e2d2;
+            margin-top: 8px;
+        }
+
+        .next-btn {
+            background: #e7cfb0;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 44px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3f2e1d;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+            background: #e0cfb5;
+        }
+
+        .next-btn:not(:disabled):hover {
+            background: #dcb985;
+            transform: translateY(-2px);
+        }
+
+        .restart-btn {
+            background: #cdb28b;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 44px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: white;
+        }
+
+        .restart-btn:hover {
+            background: #b89260;
+        }
+
+        .counter-info {
+            font-size: 0.9rem;
+            color: #a48156;
+            background: #f7efe4;
+            padding: 6px 16px;
+            border-radius: 50px;
+        }
+
+        .auto-next-note {
+            font-size: 0.75rem;
+            color: #b88b5a;
+            background: #fcf5ea;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        .summary-overlay {
+            background: #fff9f2;
+            border-radius: 48px;
+            padding: 28px;
+            margin: 16px 32px 32px 32px;
+            border: 2px solid #eedbc8;
+        }
+
+        .summary-title {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #724e2e;
+            border-left: 6px solid #d4a373;
+            padding-left: 18px;
+        }
+
+        .mistake-item {
+            background: #fff1e2;
+            margin: 12px 0;
+            padding: 14px 18px;
+            border-radius: 32px;
+            border-left: 8px solid #e07c4c;
+        }
+
+        .restart-summary-btn {
+            background: #b8824b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        @media (max-width: 720px) {
+            .game-row {
+                flex-direction: column;
+                padding: 24px;
+            }
+            .word-display {
+                font-size: 2.8rem;
+            }
+            .answer-btn {
+                font-size: 1.6rem;
+                padding: 16px;
+            }
+            .right-panel {
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-wrapper" id="quizApp">
+    <div class="timer-area">
+        <div class="timer-bar" id="timerBar" style="width: 100%;"></div>
+    </div>
+    <div class="game-row">
+        <div class="left-panel">
+            <div class="word-display" id="wordDisplay">---</div>
+            <div class="feedback-area" id="feedbackArea">
+                <span id="feedbackIcon"></span>
+                <span id="feedbackMsg"></span>
+                <div id="reasonMeaning"></div>
+            </div>
+        </div>
+        <div class="right-panel">
+            <button class="answer-btn" id="btnOmou">〜 と思います</button>
+            <button class="answer-btn" id="BtnDaToOmou">〜 だと思います</button>
+        </div>
+    </div>
+    <div class="nav-area">
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <span class="counter-info" id="counterInfo">問題 0 / 0</span>
+            <span class="auto-next-note">✓ 正解で自動次へ</span>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button class="next-btn" id="nextBtn" disabled>次へ →</button>
+            <button class="restart-btn" id="restartBtn">🔄 やり直す</button>
+        </div>
+    </div>
+    <div id="summaryContainer"></div>
+</div>
+
+<script>
+    // ============================================================
+    // 語彙データ (みんなの日本語 第21課) - 修正済み
+    // い形容詞: 若い, いい, 凄い, 高い, 寒い, 暑い, 難しい (7つ)
+    // 動詞: 6つ, な形容詞: 5つ, 名詞: 6つ → 合計24
+    // ============================================================
+    const vocabData = [
+        // い形容詞 (7 words)
+        { stem: "若い", type: "i-adjective", plainForm: "若い", pastForm: "若かった", meaning: "young" },
+        { stem: "いい", type: "i-adjective", plainForm: "いい", pastForm: "よかった", meaning: "good" },
+        { stem: "凄い", type: "i-adjective", plainForm: "凄い", pastForm: "凄かった", meaning: "amazing / terrific" },
+        { stem: "高い", type: "i-adjective", plainForm: "高い", pastForm: "高かった", meaning: "high / expensive" },
+        { stem: "寒い", type: "i-adjective", plainForm: "寒い", pastForm: "寒かった", meaning: "cold (weather)" },
+        { stem: "暑い", type: "i-adjective", plainForm: "暑い", pastForm: "暑かった", meaning: "hot (weather)" },
+        { stem: "難しい", type: "i-adjective", plainForm: "難しい", pastForm: "難しかった", meaning: "difficult" },
+        // 動詞 (6 words)
+        { stem: "留学する", type: "verb", plainForm: "留学する", pastForm: "留学した", meaning: "study abroad" },
+        { stem: "飲む", type: "verb", plainForm: "飲む", pastForm: "飲んだ", meaning: "drink" },
+        { stem: "勝つ", type: "verb", plainForm: "勝つ", pastForm: "勝った", meaning: "win" },
+        { stem: "負ける", type: "verb", plainForm: "負ける", pastForm: "負けた", meaning: "lose" },
+        { stem: "動く", type: "verb", plainForm: "動く", pastForm: "動いた", meaning: "move" },
+        { stem: "行く", type: "verb", plainForm: "行く", pastForm: "行った", meaning: "go" },
+        // な形容詞 (5 words)
+        { stem: "綺麗", type: "na-adjective", plainForm: "綺麗", pastForm: "綺麗だった", meaning: "beautiful / clean" },
+        { stem: "静か", type: "na-adjective", plainForm: "静か", pastForm: "静かだった", meaning: "quiet" },
+        { stem: "簡単", type: "na-adjective", plainForm: "簡単", pastForm: "簡単だった", meaning: "easy / simple" },
+        { stem: "便利", type: "na-adjective", plainForm: "便利", pastForm: "便利だった", meaning: "convenient" },
+        { stem: "天才", type: "na-adjective", plainForm: "天才", pastForm: "天才だった", meaning: "genius" },
+        // 名詞 (6 words)
+        { stem: "最近", type: "noun", plainForm: "最近", pastForm: "最近だった", meaning: "recently / latest" },
+        { stem: "漫画", type: "noun", plainForm: "漫画", pastForm: "漫画だった", meaning: "manga / comic" },
+        { stem: "嘘", type: "noun", plainForm: "嘘", pastForm: "嘘だった", meaning: "lie" },
+        { stem: "自動車", type: "noun", plainForm: "自動車", pastForm: "自動車だった", meaning: "car / automobile" },
+        { stem: "アニメ", type: "noun", plainForm: "アニメ", pastForm: "アニメだった", meaning: "anime" },
+        { stem: "夢", type: "noun", plainForm: "夢", pastForm: "夢だった", meaning: "dream" }
+    ];
+
+    // ★ 正解判定ルール (重要: たで終わる = 必ず「〜 と思います」)
+    function getCorrectAnswer(displayWord, wordType) {
+        // ルール1: た で終わる過去形なら、品詞に関わらず「〜 と思います」
+        if (displayWord.endsWith("た")) {
+            return { 
+                isOmou: true, 
+                rule: `「${displayWord}」は「た」で終わる過去形 → 必ず「〜 と思います」が正解です。`
+            };
+        }
+        // ルール2: 通常形 (たで終わらない) は品詞による
+        if (wordType === "verb" || wordType === "i-adjective") {
+            return { 
+                isOmou: true, 
+                rule: `「${displayWord}」は${wordType === "verb" ? "動詞" : "い形容詞"}の普通形 → 「〜 と思います」が正解です。`
+            };
+        } else {
+            return { 
+                isOmou: false, 
+                rule: `「${displayWord}」は${wordType === "noun" ? "名詞" : "な形容詞"}の普通形 → 「〜 だと思います」が正解です。`
+            };
+        }
+    }
+
+    // 問題セット作成 (各語1回, 50% 過去形, シャッフル)
+    function buildQuestions() {
+        let questions = [];
+        for (let item of vocabData) {
+            const usePast = Math.random() < 0.5;
+            const displayWord = usePast ? item.pastForm : item.plainForm;
+            
+            const correctInfo = getCorrectAnswer(displayWord, item.type);
+            
+            questions.push({
+                vocabItem: item,
+                displayWord: displayWord,
+                isPast: usePast,
+                correctIsOmou: correctInfo.isOmou,
+                correctRule: correctInfo.rule,
+                meaning: item.meaning,
+                type: item.type,
+                originalStem: item.stem,
+                plainForm: item.plainForm,
+                pastForm: item.pastForm
+            });
+        }
+        // シャッフル (Fisher-Yates)
+        for (let i = questions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
+        return questions;
+    }
+
+    // グローバル状態
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let answered = false;
+    let waitingForAutoNext = false;
+    let autoNextTimeout = null;
+    let timerInterval = null;
+    let totalQuestionsCount = 0;
+    let mistakesList = [];
+    let gameActive = true;
+
+    // DOM
+    const wordDisplayEl = document.getElementById("wordDisplay");
+    const feedbackIconSpan = document.getElementById("feedbackIcon");
+    const feedbackMsgSpan = document.getElementById("feedbackMsg");
+    const reasonMeaningDiv = document.getElementById("reasonMeaning");
+    const btnOmou = document.getElementById("btnOmou");
+    const btnDaToOmou = document.getElementById("BtnDaToOmou");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const counterInfo = document.getElementById("counterInfo");
+    const timerBar = document.getElementById("timerBar");
+    const summaryContainer = document.getElementById("summaryContainer");
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function clearAutoNext() {
+        if (autoNextTimeout) {
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+        }
+        waitingForAutoNext = false;
+    }
+
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        timerBar.style.width = "100%";
+        timerBar.style.transition = "width 0.05s linear";
+        const startTime = Date.now();
+        timerInterval = setInterval(() => {
+            if (!gameActive) return;
+            if (answered) return;
+            if (waitingForAutoNext) return;
+            const elapsed = (Date.now() - startTime) / 1000;
+            const remaining = Math.max(0, 5 - elapsed);
+            const percent = (remaining / 5) * 100;
+            timerBar.style.width = `${percent}%`;
+            if (remaining <= 0.02 && !answered && !waitingForAutoNext) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                handleTimeout();
+            }
+        }, 50);
+    }
+
+    function handleTimeout() {
+        if (answered || waitingForAutoNext) return;
+        answered = true;
+        stopTimer();
+        clearAutoNext();
+        timerBar.style.width = "0%";
+        const q = currentQuestions[currentIndex];
+        if (!q) return;
+        btnOmou.disabled = true;
+        btnDaToOmou.disabled = true;
+        
+        const correctAnswerText = q.correctIsOmou ? `${q.displayWord} と思います` : `${q.displayWord} だと思います`;
+        const meaningMsg = `📖 ${q.meaning}`;
+        
+        mistakesList.push({
+            wordDisplay: q.displayWord,
+            userChoice: "タイムアウト (無回答)",
+            correctAnswer: correctAnswerText,
+            reason: q.correctRule,
+            meaning: q.meaning
+        });
+        
+        feedbackIconSpan.innerHTML = "❌";
+        feedbackMsgSpan.innerHTML = `不正解！ Timeout`;
+        reasonMeaningDiv.innerHTML = `<div class="reason-text">✓ 正解: ${correctAnswerText}</div><div class="reason-text">${q.correctRule}</div><div class="meaning-text">${meaningMsg}</div>`;
+        nextBtn.disabled = false;
+    }
+
+    function moveToNextQuestion() {
+        clearAutoNext();
+        if (currentIndex + 1 < currentQuestions.length) {
+            currentIndex++;
+            loadQuestion(currentIndex);
+        } else {
+            endGameAndShowSummary();
+        }
+    }
+
+    function submitAnswer(selectedOmou) {
+        if (answered) return;
+        if (!gameActive) return;
+        if (waitingForAutoNext) return;
+        const q = currentQuestions[currentIndex];
+        if (!q) return;
+        
+        const isCorrect = (selectedOmou === q.correctIsOmou);
+        answered = true;
+        stopTimer();
+        clearAutoNext();
+        timerBar.style.width = "0%";
+        btnOmou.disabled = true;
+        btnDaToOmou.disabled = true;
+        
+        const correctAnswerText = q.correctIsOmou ? `${q.displayWord} と思います` : `${q.displayWord} だと思います`;
+        const meaningMsg = `📖 ${q.meaning}`;
+        
+        if (isCorrect) {
+            feedbackIconSpan.innerHTML = "✓";
+            feedbackMsgSpan.innerHTML = "正解！ Correct! ✨";
+            reasonMeaningDiv.innerHTML = `<div class="meaning-text">🎉 ${meaningMsg}</div><div class="rule-highlight">📌 ${q.correctRule}</div>`;
+            nextBtn.disabled = false;
+            waitingForAutoNext = true;
+            autoNextTimeout = setTimeout(() => {
+                if (gameActive && waitingForAutoNext) {
+                    moveToNextQuestion();
+                }
+            }, 800);
+        } else {
+            mistakesList.push({
+                wordDisplay: q.displayWord,
+                userChoice: selectedOmou ? "〜 と思います" : "〜 だと思います",
+                correctAnswer: correctAnswerText,
+                reason: q.correctRule,
+                meaning: q.meaning
+            });
+            feedbackIconSpan.innerHTML = "❌";
+            feedbackMsgSpan.innerHTML = "不正解！ Incorrect";
+            reasonMeaningDiv.innerHTML = `<div class="reason-text">✓ 正解: ${correctAnswerText}</div><div class="reason-text">${q.correctRule}</div><div class="meaning-text">${meaningMsg}</div>`;
+            nextBtn.disabled = false;
+        }
+    }
+
+    function loadQuestion(index) {
+        answered = false;
+        waitingForAutoNext = false;
+        if (autoNextTimeout) clearTimeout(autoNextTimeout);
+        autoNextTimeout = null;
+        
+        btnOmou.disabled = false;
+        btnDaToOmou.disabled = false;
+        nextBtn.disabled = true;
+        feedbackIconSpan.innerHTML = "";
+        feedbackMsgSpan.innerHTML = "";
+        reasonMeaningDiv.innerHTML = "";
+        
+        const q = currentQuestions[index];
+        if (!q) return;
+        wordDisplayEl.textContent = q.displayWord;
+        counterInfo.textContent = `問題 ${index+1} / ${totalQuestionsCount}`;
+        
+        stopTimer();
+        timerBar.style.width = "100%";
+        startTimer();
+    }
+
+    function endGameAndShowSummary() {
+        gameActive = false;
+        stopTimer();
+        clearAutoNext();
+        btnOmou.disabled = true;
+        btnDaToOmou.disabled = true;
+        nextBtn.disabled = true;
+        wordDisplayEl.textContent = "📚 終了";
+        feedbackMsgSpan.innerHTML = "お疲れ様でした！";
+        reasonMeaningDiv.innerHTML = "";
+        feedbackIconSpan.innerHTML = "🏆";
+        
+        let summaryHtml = `<div class="summary-overlay"><div class="summary-title">❌ 間違えた問題 / Mistakes</div>`;
+        if (mistakesList.length === 0) {
+            summaryHtml += `<p style="padding:16px; background:#e2f0da; border-radius:40px;">✨ パーフェクト！ 素晴らしいです ✨</p>`;
+        } else {
+            summaryHtml += `<p>${mistakesList.length} 問 間違えました。</p>`;
+            for (let m of mistakesList) {
+                summaryHtml += `
+                    <div class="mistake-item">
+                        <strong>📖 ${m.wordDisplay}</strong><br>
+                        あなたの答え: ${m.userChoice}<br>
+                        正解: ${m.correctAnswer}<br>
+                        <span style="font-size:0.9rem;">${m.reason}</span><br>
+                        <span style="color:#a5662a;">${m.meaning}</span>
+                    </div>
+                `;
+            }
+        }
+        summaryHtml += `<button class="restart-summary-btn" id="summaryRestartBtn">🔄 もう一度プレイ</button></div>`;
+        summaryContainer.innerHTML = summaryHtml;
+        const summaryRestart = document.getElementById("summaryRestartBtn");
+        if (summaryRestart) summaryRestart.addEventListener("click", () => fullRestart());
+        counterInfo.textContent = `終了 ${totalQuestionsCount}/${totalQuestionsCount}`;
+    }
+
+    function nextQuestionManual() {
+        if (!answered) return;
+        if (waitingForAutoNext) {
+            if (autoNextTimeout) {
+                clearTimeout(autoNextTimeout);
+                autoNextTimeout = null;
+            }
+            moveToNextQuestion();
+            return;
+        }
+        if (!gameActive) return;
+        if (currentIndex + 1 < currentQuestions.length) {
+            currentIndex++;
+            loadQuestion(currentIndex);
+        } else {
+            if (gameActive) endGameAndShowSummary();
+        }
+    }
+
+    function fullRestart() {
+        stopTimer();
+        clearAutoNext();
+        mistakesList = [];
+        gameActive = true;
+        currentQuestions = buildQuestions();
+        totalQuestionsCount = currentQuestions.length;
+        currentIndex = 0;
+        answered = false;
+        waitingForAutoNext = false;
+        btnOmou.disabled = false;
+        btnDaToOmou.disabled = false;
+        nextBtn.disabled = true;
+        summaryContainer.innerHTML = "";
+        wordDisplayEl.textContent = "読み込み中...";
+        feedbackIconSpan.innerHTML = "";
+        feedbackMsgSpan.innerHTML = "";
+        reasonMeaningDiv.innerHTML = "";
+        loadQuestion(0);
+    }
+
+    // イベント登録
+    btnOmou.addEventListener("click", () => {
+        if (!answered && gameActive && !waitingForAutoNext && currentQuestions[currentIndex]) submitAnswer(true);
+    });
+    btnDaToOmou.addEventListener("click", () => {
+        if (!answered && gameActive && !waitingForAutoNext && currentQuestions[currentIndex]) submitAnswer(false);
+    });
+    nextBtn.addEventListener("click", () => {
+        if (answered || waitingForAutoNext) {
+            nextQuestionManual();
+        }
+    });
+    restartBtn.addEventListener("click", () => {
+        fullRestart();
+    });
+
+    // 初期化
+    function init() {
+        currentQuestions = buildQuestions();
+        totalQuestionsCount = currentQuestions.length;
+        currentIndex = 0;
+        gameActive = true;
+        answered = false;
+        waitingForAutoNext = false;
+        loadQuestion(0);
+    }
+    init();
+</script>
+</body>
+</html>
